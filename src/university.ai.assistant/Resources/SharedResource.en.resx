@@ -117,14 +117,47 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="StrAccessDenied" xml:space="preserve">
+    <value>You do not have permission to access this page.</value>
+  </data>
+  <data name="StrAllFieldsRequired" xml:space="preserve">
+    <value>All fields are required.</value>
+  </data>
+  <data name="StrCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="StrConfirmPassword" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="StrDefaultRoleNotConfigured" xml:space="preserve">
+    <value>Default user role is not configured.</value>
+  </data>
   <data name="StrEmail" xml:space="preserve">
     <value>Email</value>
+  </data>
+  <data name="StrEmailRequired" xml:space="preserve">
+    <value>Email is required.</value>
   </data>
   <data name="StrEnglish" xml:space="preserve">
     <value>English</value>
   </data>
+  <data name="StrForgotPassword" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="StrForgotPasswordDescription" xml:space="preserve">
+    <value>Enter your email address to receive a verification code.</value>
+  </data>
+  <data name="StrFullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
   <data name="StrGerman" xml:space="preserve">
     <value>German</value>
+  </data>
+  <data name="StrInvalidCredentials" xml:space="preserve">
+    <value>Invalid email or password.</value>
+  </data>
+  <data name="StrInvalidVerificationCode" xml:space="preserve">
+    <value>Invalid or expired verification code.</value>
   </data>
   <data name="StrItalian" xml:space="preserve">
     <value>Italian</value>
@@ -132,11 +165,47 @@
   <data name="StrLogin" xml:space="preserve">
     <value>Log in</value>
   </data>
+  <data name="StrNewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
   <data name="StrNoAccount" xml:space="preserve">
     <value>Don't have an account?</value>
   </data>
+  <data name="StrOr" xml:space="preserve">
+    <value>or</value>
+  </data>
   <data name="StrPassword" xml:space="preserve">
     <value>Password</value>
+  </data>
+  <data name="StrPasswordLength" xml:space="preserve">
+    <value>Password must contain between 15 and 256 characters.</value>
+  </data>
+  <data name="StrPasswordRecoveryUnavailable" xml:space="preserve">
+    <value>The password recovery service is temporarily unavailable.</value>
+  </data>
+  <data name="StrPasswordResetFailed" xml:space="preserve">
+    <value>Unable to reset your password. Please try again.</value>
+  </data>
+  <data name="StrPasswordResetSuccess" xml:space="preserve">
+    <value>Your password has been changed successfully.</value>
+  </data>
+  <data name="StrPasswordsDoNotMatch" xml:space="preserve">
+    <value>Passwords do not match.</value>
+  </data>
+  <data name="StrProcessing" xml:space="preserve">
+    <value>Processing…</value>
+  </data>
+  <data name="StrRegistrationFieldsRequired" xml:space="preserve">
+    <value>Full name, email and password are required.</value>
+  </data>
+  <data name="StrResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="StrSendCode" xml:space="preserve">
+    <value>Send code</value>
+  </data>
+  <data name="StrSending" xml:space="preserve">
+    <value>Sending…</value>
   </data>
   <data name="StrSignUp" xml:space="preserve">
     <value>Sign Up</value>
@@ -152,5 +221,14 @@
   </data>
   <data name="StrUnderTitle" xml:space="preserve">
     <value>Your smart university companion</value>
+  </data>
+  <data name="StrUserAlreadyExists" xml:space="preserve">
+    <value>User already exists.</value>
+  </data>
+  <data name="StrVerificationCode" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="StrVerificationCodeSent" xml:space="preserve">
+    <value>If an account exists, a verification code has been sent to your email address.</value>
   </data>
 </root>

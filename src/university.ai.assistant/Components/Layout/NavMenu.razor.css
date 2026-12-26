@@ -44,8 +44,8 @@
     }
 
     .nav-scrollable {
-        /* Allow sidebar to scroll for tall menus */
-        height: 100%;
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
         background-color: rgba(80, 80, 80, 1);
     }
