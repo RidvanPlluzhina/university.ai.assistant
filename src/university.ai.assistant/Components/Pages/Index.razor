@@ -1,14 +1,16 @@
 ﻿@page "/"
 @inject NavigationManager Navigation
-@using Microsoft.EntityFrameworkCore
 @using System.Globalization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.Extensions.Localization
+@using university.ai.assistant.Data
+@using university.ai.assistant.Resources
 @inject NavigationManager Nav
 @layout EmptyLayout
-@using Microsoft.Extensions.Localization
-@using university.ai.assistant.Resources
 @inject IStringLocalizer<SharedResource> localizer
-@using university.ai.assistant.Data
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject IPasswordHasher<User> PasswordHasher
 
 <div class="align-items-center justify-content-center">
     <section class="vh-100 gradient-custom">
@@ -271,24 +273,53 @@
 
     private async Task NavigateToSignIn()
     {
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(password))
         {
             errorMessage = "Email and password are required.";
             return;
         }
-        using var db = DbFactory.CreateDbContext();
 
-        var user = await db.User
-        .FirstOrDefaultAsync(u => u.Email == email && u.Password == password);
+        await using var db = await DbFactory.CreateDbContextAsync();
 
-        if (user != null)
-        {
-            Nav.NavigateTo("/home");
-        }
-        else
+        var user = await db.User.FirstOrDefaultAsync(u => u.Email == email.Trim() && !u.IsDeleted);
+
+        if (user == null)
         {
             errorMessage = "Invalid email or password.";
+            return;
         }
+
+        PasswordVerificationResult result;
+
+        try
+        {
+            result = PasswordHasher.VerifyHashedPassword(user, user.Password, password);
+        }
+        catch (FormatException)
+        {
+            errorMessage = "Invalid email or password.";
+            return;
+        }
+
+        if (result == PasswordVerificationResult.Failed)
+        {
+            errorMessage = "Invalid email or password.";
+            return;
+        }
+
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.Password = PasswordHasher.HashPassword(user, password);
+
+            await db.SaveChangesAsync();
+        }
+
+        password = "";
+
+        Nav.NavigateTo("/home");
     }
 
     public string CurrentCulture => CultureInfo.CurrentUICulture.Name;
@@ -323,6 +354,8 @@
     // Method used to create a new user
     private async Task CreateUser()
     {
+        errorMessageModal = "";
+
         if (string.IsNullOrWhiteSpace(newEmail) ||
             string.IsNullOrWhiteSpace(newPassword))
         {
@@ -330,12 +363,21 @@
             return;
         }
 
-        using var db = DbFactory.CreateDbContext();
+        if (newPassword.Length < 15 || newPassword.Length > 256)
+        {
+            errorMessageModal =
+                "Password must contain between 15 and 256 characters.";
+            return;
+        }
+
+        newEmail = newEmail.Trim();
+
+        await using var db = await DbFactory.CreateDbContextAsync();
 
         var existingUser = await db.User
-            .FirstOrDefaultAsync(u => u.Email == newEmail);
+            .AnyAsync(u => u.Email == newEmail);
 
-        if (existingUser != null)
+        if (existingUser)
         {
             errorMessageModal = "User already exists.";
             return;
@@ -344,8 +386,12 @@
         var user = new User
         {
             Email = newEmail,
-            Password = newPassword
+            Role = "User",
+            IsDeleted = false
         };
+
+        // Hash the password before saving it
+        user.Password = PasswordHasher.HashPassword(user, newPassword);
 
         db.User.Add(user);
         await db.SaveChangesAsync();
@@ -354,15 +400,16 @@
 
         newEmail = "";
         newPassword = "";
-
         errorMessageModal = "";
 
         showSuccessModal = true;
+
         StateHasChanged();
 
         await Task.Delay(2000);
 
         showSuccessModal = false;
+
         StateHasChanged();
     }
 }
