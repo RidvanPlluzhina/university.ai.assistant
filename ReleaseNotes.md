@@ -1,3 +1,9 @@
+#### 2026.4.1 - 26.12.2026
+* Automate Git tag creation after merging into main
+* Prevent reuse of previously released versions
+* Validate release versions against existing Git tags and main branch release notes
+* Organize GitHub workflows and solution items in Visual Studio
+
 #### 2026.4.0 - 26.12.2026
 * Upgrade the application to .NET 11
 * Implement password hashing and verification using ASP.NET Core Identity

@@ -1,0 +1,117 @@
+name: University AI Assistant Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create Release Tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Create release tag from ReleaseNotes.md
+        shell: python
+        run: |
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          # Read release notes
+          notes = Path("ReleaseNotes.md").read_text(
+              encoding="utf-8-sig"
+          )
+
+          # Find the first release heading
+          heading = next(
+              (
+                  line.strip()
+                  for line in notes.splitlines()
+                  if re.match(r"^####(?:\s|$)", line.strip())
+              ),
+              ""
+          )
+
+          # Extract release version
+          match = re.fullmatch(
+              r"####\s+[vV]?(\d{4}\.\d+\.\d+)\s+-\s+\d{2}\.\d{2}\.\d{4}",
+              heading
+          )
+
+          if not match:
+              sys.exit("Invalid first release heading.")
+
+          version = match[1]
+          tag = f"v{version}"
+          sha = os.environ["GITHUB_SHA"]
+
+          print(f"Release version: {version}")
+          print(f"Git tag: {tag}")
+          print(f"Commit: {sha}")
+
+          # Execute Git commands
+          def git(*args):
+              return subprocess.check_output(
+                  ["git", *args],
+                  text=True
+              ).strip()
+
+          # Prevent duplicate release tags
+          existing = git("tag", "--list").splitlines()
+
+          for name in (version, tag, f"V{version}"):
+              if name in existing:
+
+                  # Allow rerunning the same successful workflow
+                  if name == tag and git("rev-list", "-1", tag) == sha:
+                      print(f"{tag} already points to this commit.")
+                      sys.exit(0)
+
+                  sys.exit(
+                      f"Release {version} already exists as {name}."
+                  )
+
+          # Configure GitHub Actions identity
+          git(
+              "config",
+              "user.name",
+              "github-actions[bot]"
+          )
+
+          git(
+              "config",
+              "user.email",
+              "41898282+github-actions[bot]@users.noreply.github.com"
+          )
+
+          # Create annotated Git tag
+          git(
+              "tag",
+              "-a",
+              tag,
+              sha,
+              "-m",
+              f"Release {version}"
+          )
+
+          # Push Git tag to GitHub
+          git(
+              "push",
+              "origin",
+              f"refs/tags/{tag}"
+          )
+
+          print(f"Successfully created {tag}.")
