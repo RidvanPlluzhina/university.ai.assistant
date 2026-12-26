@@ -1,6 +1,25 @@
 #### 2026.4.0 - 26.12.2026
-*
+* Upgrade the application to .NET 11
+* Implement password hashing and verification using ASP.NET Core Identity
+* Implement cookie-based authentication with user claims
+* Introduce role-based authorization with a dedicated Role entity and EF Core relationships
+* Protect restricted pages using the [Authorize] attribute
+* Implement secure logout with cookie removal and confirmation modal
+* Implement password recovery using time-limited email verification codes
+* Integrate MailKit with Gmail SMTP for email delivery
+* Move application configuration to .NET User Secrets
+* Resolve the Microsoft.Bcl.Cryptography security vulnerability
+* Improve login page responsiveness across different screen sizes
+* Display user initials, full name and role in the application header
+* Improve sidebar and content scrolling behaviour
+* Add password recovery and verification dialogs
+* Replace the default Blazor favicon with the unibz logo
+* Configure GitHub Actions for continuous integration and warning-free Release builds
+* Implement automated release notes validation and duplicate Git tag detection
+* Introduce a development and main branch workflow
+* Protect the main branch by requiring pull requests and successful CI checks
+* Resolve compilation warnings
 
 #### 2026.2.0 - 21.04.2026
-* Initial Commit
-* Create Sign Up modal and show success modal when new user created
+* Initial commit
+* Add a sign-up modal and display a confirmation message after registration

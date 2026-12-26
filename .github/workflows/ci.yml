@@ -1,0 +1,130 @@
+name: University AI Assistant CI
+
+on:
+  push:
+    branches:
+      - development
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Validate source branch
+        if: github.event_name == 'pull_request'
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$SOURCE_BRANCH" != "development" ] ||
+             [ "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]; then
+            echo "Only development can be merged into main."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Validate release notes and Git tags
+        shell: python
+        run: |
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          path = Path("ReleaseNotes.md")
+
+          if not path.is_file():
+              sys.exit("Missing ReleaseNotes.md in the repository root")
+
+          versions = []
+
+          for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+
+              if not re.match(r"^####(?:\s|$)", line.strip()):
+                  continue
+
+              match = re.fullmatch(
+                  r"####\s+[vV]?(\d{4}\.\d+\.\d+)\s+-\s+\d{2}\.\d{2}\.\d{4}",
+                  line.strip()
+              )
+
+              if not match:
+                  sys.exit(
+                      f"Line {number}: expected #### 2026.4.0 - 26.12.2026"
+                  )
+
+              version = match[1]
+
+              if version in versions:
+                  sys.exit(
+                      f"Line {number}: duplicate release {version}"
+                  )
+
+              versions.append(version)
+
+          if not versions:
+              sys.exit("Missing release heading in ReleaseNotes.md")
+
+          current = versions[0]
+
+          tags = subprocess.check_output(
+              ["git", "tag", "--list"],
+              text=True
+          )
+
+          existing_versions = {
+              re.sub(r"^[vV]", "", tag)
+              for tag in tags.splitlines()
+          }
+
+          if current in existing_versions:
+              sys.exit(
+                  f"Release {current} already has a Git tag. "
+                  "Choose a new version."
+              )
+
+          print(f"Release {current} is available.")
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Display .NET version
+        run: dotnet --version
+
+      - name: Restore dependencies
+        run: dotnet restore university.ai.assistant.slnx
+
+      - name: Build application
+        run: >
+          dotnet build university.ai.assistant.slnx
+          --configuration Release
+          --no-restore
+          --warnaserror
+
+      - name: Run automated tests
+        run: >
+          dotnet test university.ai.assistant.slnx
+          --configuration Release
+          --no-build
+          --verbosity normal
