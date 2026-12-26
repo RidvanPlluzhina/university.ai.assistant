@@ -1,3 +1,6 @@
+#### 2026.4.3 - 26.12.2026
+* Fix release workflow location and solution reference
+
 #### 2026.4.2 - 26.12.2026
 * Test the pipeline (release notes and Git tags)
 
