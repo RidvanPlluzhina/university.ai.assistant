@@ -1,51 +1,41 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
-@using System.Globalization
-@inject NavigationManager Nav
-@inherits LayoutComponentBase
-@using Microsoft.Extensions.Localization
-@inject NavigationManager Navigation
+﻿@using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
-
-<style>
-    .user-icon{
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 1px solid black;
-        background-color: rgba(80, 80, 80, 1);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-</style>
+@inherits LayoutComponentBase
 
 <div class="page">
+
     <div class="sidebar">
         <NavMenu />
     </div>
 
     <main>
+
         <div class="top-row px-4 auth">
 
             <AuthorizeView>
                 <Authorized Context="auth">
 
-                    <div class="user-icon">
-                        <i class="fa-regular fa-user"></i>
-                    </div>
+                    <div class="user-profile">
 
-                    <div class="fa-font ms-2 me-2">
-                        <strong>@auth.User.Identity?.Name</strong>
+                        <div class="user-avatar">
+                            @GetInitials(auth.User.Identity?.Name)
+                        </div>
+
+                        <div class="user-details">
+
+                            <span class="user-name">
+                                @auth.User.Identity?.Name
+                            </span>
+
+                            <span class="user-role">
+                                @auth.User.FindFirst(ClaimTypes.Role)?.Value
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </Authorized>
-
-                <NotAuthorized>
-                    <strong class="text-danger">
-                        NOT AUTHENTICATED
-                    </strong>
-                </NotAuthorized>
             </AuthorizeView>
 
         </div>
@@ -53,7 +43,9 @@
         <article class="content px-4">
             @Body
         </article>
+
     </main>
+
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -64,4 +56,16 @@
 
 @code {
 
+    private static string GetInitials(string? fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return "?";
+
+        var names = fullName.Split(
+            ' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return names.Length == 1
+            ? names[0][0].ToString().ToUpperInvariant()
+            : $"{names[0][0]}{names[^1][0]}".ToUpperInvariant();
+    }
 }

@@ -15,12 +15,12 @@
 @attribute [AllowAnonymous]
 
 <div class="align-items-center justify-content-center">
-    <section class="vh-100 gradient-custom">
+    <section class="login-page gradient-custom">
         <div class="container h-100">
             <div class="row d-flex justify-content-center align-items-center h-100">
                 <div class="col-12 col-md-8 col-lg-6 col-xl-5">
                     <div class="card text-white" style="background-color: rgba(80, 80, 80, 0.8); border-radius: 1rem;">
-                        <div class="card-body p-5 text-center">
+                        <div class="card-body login-card p-5 text-center">
 
                             <div>
                                 <!-- Dropdown button, for selecting the language -->
@@ -258,14 +258,11 @@
 <style>
 
     html, body {
-        height: 100%;
         margin: 0;
-        overflow: hidden;
+        padding: 0;
     }
 
     body {
-        margin: 0;
-        padding: 0;
         background-image: url('/images/backgroundUni.png');
         background-size: cover;
         background-position: center;
@@ -273,11 +270,81 @@
         background-attachment: fixed;
     }
 
+    /* Login page */
+    .login-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 0;
+        box-sizing: border-box;
+    }
+
+        .login-page .container,
+        .login-page .row {
+            height: auto !important;
+        }
+
+        /* Login card */
+        .login-page .card {
+            width: 100%;
+            max-width: 460px;
+            margin: auto;
+        }
+
+    .login-card-body {
+        padding: clamp(16px, 3dvh, 36px);
+    }
+
+    /* University logo */
+    .login-page img {
+        width: auto;
+        height: clamp(60px, 13dvh, 140px);
+        object-fit: contain;
+    }
+
+    /* Language button */
+    .login-page .dropdown-toggle {
+        height: auto !important;
+        padding: 8px 14px;
+    }
+
+    /* Title */
+    .login-page h3 {
+        font-size: clamp(1.3rem, 3.5dvh, 1.75rem);
+    }
+
+    /* Responsive spacing */
+    .login-page .mb-2 {
+        margin-bottom: clamp(4px, 1dvh, 8px) !important;
+    }
+
+    .login-page .mb-3 {
+        margin-bottom: clamp(6px, 1.5dvh, 16px) !important;
+    }
+
+    .login-page .mb-4 {
+        margin-bottom: clamp(8px, 2dvh, 24px) !important;
+    }
+
+    .login-page .mb-5 {
+        margin-bottom: clamp(10px, 2.5dvh, 32px) !important;
+    }
+
+    /* Email and password */
+    .login-page .form-control-lg {
+        font-size: 1rem;
+        min-height: 42px;
+        padding: 0.5rem 1rem;
+    }
+
+    /* Login button */
     .signin-button {
-        padding: 0.75rem 2.5rem;
-        font-size: 1.2rem;
+        padding: 0.6rem 2rem;
+        font-size: 1.1rem;
         border-radius: 10px;
-        min-width: 250px;
+        width: min(100%, 250px);
     }
 
     input::placeholder {
@@ -285,11 +352,66 @@
         opacity: 1;
     }
 
-    input:focus,
-    .form-control:focus {
-        outline: none !important;
-        box-shadow: none !important;
+    /* Laptop screens */
+    @@media (max-height: 750px) {
+
+        .login-card-body {
+            padding: 18px;
+        }
+
+        .login-page img {
+            height: 85px;
+        }
+
+        .login-page .mb-4,
+        .login-page .mb-5 {
+            margin-bottom: 14px !important;
+        }
+
+        .login-page h3 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .signin-button {
+            padding: 0.5rem 1rem;
+        }
     }
+
+    /* Smaller laptop screens */
+    @@media (max-height: 600px) {
+
+        .login-card-body {
+            padding: 12px;
+        }
+
+        .login-page img {
+            height: 60px;
+        }
+
+        .login-page .mb-3,
+        .login-page .mb-4,
+        .login-page .mb-5 {
+            margin-bottom: 8px !important;
+        }
+
+        .login-page h3 {
+            font-size: 1.2rem;
+        }
+    }
+
+    /* Smartphones */
+    @@media (max-width: 576px) {
+
+        .login-card-body {
+            padding: 16px;
+        }
+
+        .signin-button {
+            width: 100%;
+        }
+    }
+
 </style>
 
 @code {

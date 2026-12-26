@@ -82,4 +82,80 @@ main {
         padding-left: 2rem !important;
         padding-right: 1.5rem !important;
     }
+
+    /* User profile */
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* User initials */
+    .user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: #505050;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 1px #dedede;
+        user-select: none;
+    }
+
+    /* User information */
+    .user-details {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        line-height: 1.2;
+    }
+
+    /* Full name */
+    .user-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #262626;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px;
+    }
+
+    /* Role */
+    .user-role {
+        font-size: 0.725rem;
+        font-weight: 400;
+        color: #747474;
+        letter-spacing: 0.2px;
+    }
+
+    /* Mobile devices */
+    @media (max-width: 576px) {
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 0.75rem;
+        }
+
+        .user-name {
+            font-size: 0.8rem;
+            max-width: 140px;
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+        }
+    }
 }
