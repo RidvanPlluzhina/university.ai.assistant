@@ -1,0 +1,66 @@
+name: University AI Assistant CI
+
+on:
+  push:
+    branches:
+      - development
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Validate source branch
+        if: github.event_name == 'pull_request'
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$SOURCE_BRANCH" != "development" ] ||
+             [ "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]; then
+            echo "Only development can be merged into main."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Display .NET version
+        run: dotnet --version
+
+      - name: Restore dependencies
+        run: dotnet restore university.ai.assistant.slnx
+
+      - name: Build application
+        run: >
+          dotnet build university.ai.assistant.slnx
+          --configuration Release
+          --no-restore
+          --warnaserror
+
+      - name: Run automated tests
+        run: >
+          dotnet test university.ai.assistant.slnx
+          --configuration Release
+          --no-build
+          --verbosity normal
