@@ -4,6 +4,7 @@
 @inherits LayoutComponentBase
 @using Microsoft.Extensions.Localization
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components.Authorization
 
 <style>
     .user-icon{
@@ -27,12 +28,26 @@
     <main>
         <div class="top-row px-4 auth">
 
-                <div class="user-icon">
-                <i class="fa-regular fa-user"></i>
-                </div>
-                <div class="fa-font me-2">
-                    &nbsp <strong>Ridvan Plluzhina</strong>
-                </div>
+            <AuthorizeView>
+                <Authorized Context="auth">
+
+                    <div class="user-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+
+                    <div class="fa-font ms-2 me-2">
+                        <strong>@auth.User.Identity?.Name</strong>
+                    </div>
+
+                </Authorized>
+
+                <NotAuthorized>
+                    <strong class="text-danger">
+                        NOT AUTHENTICATED
+                    </strong>
+                </NotAuthorized>
+            </AuthorizeView>
+
         </div>
 
         <article class="content px-4">

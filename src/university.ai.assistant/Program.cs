@@ -27,7 +27,7 @@ builder.Services.AddAuthentication(
     .AddCookie(options =>
     {
         options.LoginPath = "/";
-        options.LogoutPath = "/account/logout";
+        options.LogoutPath = "/auth/logout";
 
         options.Cookie.Name = "UniversityAssistant.Auth";
         options.Cookie.HttpOnly = true;

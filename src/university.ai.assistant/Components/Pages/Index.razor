@@ -1,5 +1,4 @@
 ﻿@page "/"
-@inject NavigationManager Navigation
 @using System.Globalization
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.EntityFrameworkCore
@@ -11,6 +10,9 @@
 @inject IStringLocalizer<SharedResource> localizer
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject IPasswordHasher<User> PasswordHasher
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Authorization
+@attribute [AllowAnonymous]
 
 <div class="align-items-center justify-content-center">
     <section class="vh-100 gradient-custom">
@@ -63,35 +65,50 @@
                                     <div class="text-danger fw-bold mb-3">@errorMessage</div>
                                 }
                                
-                                <div class="input-group mb-4" style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
-                                    <span class="input-group-text border-0 bg-transparent text-white">
-                                        <i class="fa-regular fa-envelope"></i>
-                                    </span>
-                                    <input type="email"
-                                           class="form-control form-control-lg border-0 bg-transparent text-white"
-                                           style="color:white;"
-                                           @bind="email"
-                                           @bind:event="oninput"
-                                           placeholder="@localizer["StrEmail"]" />
-                                </div>
+                                <form method="post" action="/auth/login">
 
-                                <div class="input-group mb-5" style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
-                                    <span class="input-group-text border-0 bg-transparent text-white">
-                                        <i class="fa-solid fa-lock"></i>
-                                    </span>
-                                    <input type="password"
-                                           class="form-control form-control-lg border-0 bg-transparent text-white"
-                                           style="color:white;"
-                                           @bind="password"
-                                           @bind:event="oninput"
-                                           placeholder="@localizer["StrPassword"]" />
-                                </div>
+                                    <AntiforgeryToken />
 
+                                    <div class="input-group mb-4"
+                                         style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
 
-                                <button type="button" class="btn btn-success btn-lg shadow signin-button mb-4"
-                                        @onclick="NavigateToSignIn">
-                                     @localizer["StrLogin"]
-                                </button>
+                                        <span class="input-group-text border-0 bg-transparent text-white">
+                                            <i class="fa-regular fa-envelope"></i>
+                                        </span>
+
+                                        <input type="email"
+                                               name="email"
+                                               class="form-control form-control-lg border-0 bg-transparent text-white"
+                                               style="color:white;"
+                                               autocomplete="username"
+                                               placeholder="@localizer["StrEmail"]"
+                                               required />
+                                    </div>
+
+                                    <div class="input-group mb-5"
+                                         style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
+
+                                        <span class="input-group-text border-0 bg-transparent text-white">
+                                            <i class="fa-solid fa-lock"></i>
+                                        </span>
+
+                                        <input type="password"
+                                               name="password"
+                                               class="form-control form-control-lg border-0 bg-transparent text-white"
+                                               style="color:white;"
+                                               autocomplete="current-password"
+                                               placeholder="@localizer["StrPassword"]"
+                                               required />
+                                    </div>
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-lg shadow signin-button mb-4">
+
+                                        @localizer["StrLogin"]
+
+                                    </button>
+
+                                </form>
 
                                 <div class="d-flex justify-content-center text-center mb-3">
                                     <a href="https://www.facebook.com/engineering.unibz.it" class="text-white"><i class="fab fa-facebook-f fa-lg"></i></a>
@@ -108,7 +125,7 @@
                                 
                                 <button class="btn btn-blue rounded-3 text-white fw-bold" @onclick="SignUp">
                                     @localizer["StrSignUp"]
-                                </button>                                
+                                </button>
                             </div>
 
                         </div>
@@ -158,7 +175,7 @@
                             <i class="fa-regular fa-envelope"></i>
                         </span>
 
-                        <input type="email"
+                        <input type="text"
                                class="form-control form-control-lg border-0 bg-transparent text-white"
                                style="color:white;"
                                @bind="fullName"
@@ -199,7 +216,7 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0" >
+                <div class="modal-footer border-0">
                     <button type="button" class="btn btn-success text-white rounded-3" @onclick="CreateUser">
                         @localizer["StrSignUp"]
                     </button>
@@ -269,16 +286,14 @@
     }
 
     input:focus,
-.form-control:focus {
-    outline: none !important;
-    box-shadow: none !important;
-}
+    .form-control:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
 </style>
 
 @code {
     private string fullName = "";
-    private string email = "";
-    private string password = "";
     private string newEmail = "";
     private string newPassword = "";
     private string errorMessage = "";
@@ -286,58 +301,26 @@
     private bool showSignUpDialog = false;
     private bool showSuccessModal = false;
 
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? LoginError { get; set; }
 
-    private async Task NavigateToSignIn()
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? Status { get; set; }
+
+    protected override void OnParametersSet()
     {
-        errorMessage = "";
-
-        if (string.IsNullOrWhiteSpace(email) ||
-            string.IsNullOrWhiteSpace(password))
-        {
-            errorMessage = "Email and password are required.";
-            return;
-        }
-
-        await using var db = await DbFactory.CreateDbContextAsync();
-
-        var user = await db.User
-        .Include(u => u.Role)
-        .FirstOrDefaultAsync(u => u.Email == email.Trim() && !u.IsDeleted);
-
-        if (user == null)
+        if (LoginError == "1")
         {
             errorMessage = "Invalid email or password.";
-            return;
         }
-
-        PasswordVerificationResult result;
-
-        try
+        else if (Status == "denied")
         {
-            result = PasswordHasher.VerifyHashedPassword(user, user.Password, password);
+            errorMessage = "You do not have permission to access this page.";
         }
-        catch (FormatException)
+        else
         {
-            errorMessage = "Invalid email or password.";
-            return;
+            errorMessage = "";
         }
-
-        if (result == PasswordVerificationResult.Failed)
-        {
-            errorMessage = "Invalid email or password.";
-            return;
-        }
-
-        if (result == PasswordVerificationResult.SuccessRehashNeeded)
-        {
-            user.Password = PasswordHasher.HashPassword(user, password);
-
-            await db.SaveChangesAsync();
-        }
-
-        password = "";
-
-        Nav.NavigateTo("/home");
     }
 
     public string CurrentCulture => CultureInfo.CurrentUICulture.Name;
@@ -411,7 +394,7 @@
 
         var user = new User
         {
-            FullName = fullName,
+            FullName = fullName.Trim(),
             Email = newEmail,
             ID_Role = defaultRole.ID,
             IsDeleted = false
@@ -425,6 +408,7 @@
 
         showSignUpDialog = false;
 
+        fullName = "";
         newEmail = "";
         newPassword = "";
         errorMessageModal = "";

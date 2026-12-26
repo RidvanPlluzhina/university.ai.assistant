@@ -6,7 +6,7 @@ public class User
 {
     public int ID { get; set; }
     public int ID_Role { get; set; }
-    public string FullName { get; set; }
+    public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public bool IsDeleted { get; set; }
