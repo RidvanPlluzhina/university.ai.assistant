@@ -123,6 +123,9 @@
   <data name="StrEnglish" xml:space="preserve">
     <value>Inglese</value>
   </data>
+  <data name="StrFullName" xml:space="preserve">
+    <value>Nome e cognome</value>
+  </data>
   <data name="StrGerman" xml:space="preserve">
     <value>Tedesco</value>
   </data>

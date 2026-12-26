@@ -150,6 +150,22 @@
                         <div class="text-danger text-center fw-bold mb-3">@errorMessageModal</div>
                     }
 
+                    <!-- Full Name -->
+                    <div class="input-group mb-4"
+                         style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
+
+                        <span class="input-group-text border-0 bg-transparent text-white">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+
+                        <input type="email"
+                               class="form-control form-control-lg border-0 bg-transparent text-white"
+                               style="color:white;"
+                               @bind="fullName"
+                               @bind:event="oninput"
+                               placeholder="@localizer["StrFullName"]" />
+                    </div>
+
                     <!-- Email -->
                     <div class="input-group mb-4"
                          style="background-color: rgba(80, 80, 80, 1); border-radius: 1rem;">
@@ -260,7 +276,7 @@
 </style>
 
 @code {
-
+    private string fullName = "";
     private string email = "";
     private string password = "";
     private string newEmail = "";
@@ -284,7 +300,9 @@
 
         await using var db = await DbFactory.CreateDbContextAsync();
 
-        var user = await db.User.FirstOrDefaultAsync(u => u.Email == email.Trim() && !u.IsDeleted);
+        var user = await db.User
+        .Include(u => u.Role)
+        .FirstOrDefaultAsync(u => u.Email == email.Trim() && !u.IsDeleted);
 
         if (user == null)
         {
@@ -357,9 +375,9 @@
         errorMessageModal = "";
 
         if (string.IsNullOrWhiteSpace(newEmail) ||
-            string.IsNullOrWhiteSpace(newPassword))
+            string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(fullName))
         {
-            errorMessageModal = "Email and password are required.";
+            errorMessageModal = "Full name, email and password are required.";
             return;
         }
 
@@ -383,10 +401,19 @@
             return;
         }
 
+        var defaultRole = await db.Role.FirstOrDefaultAsync(r => r.Name == "User");
+
+        if (defaultRole == null)
+        {
+            errorMessageModal = "Default user role is not configured.";
+            return;
+        }
+
         var user = new User
         {
+            FullName = fullName,
             Email = newEmail,
-            Role = "User",
+            ID_Role = defaultRole.ID,
             IsDeleted = false
         };
 
