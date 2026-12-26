@@ -117,11 +117,35 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="StrAccessDenied" xml:space="preserve">
+    <value>Non hai i permessi per accedere a questa pagina.</value>
+  </data>
+  <data name="StrAllFieldsRequired" xml:space="preserve">
+    <value>Tutti i campi sono obbligatori.</value>
+  </data>
+  <data name="StrCancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="StrConfirmPassword" xml:space="preserve">
+    <value>Conferma password</value>
+  </data>
+  <data name="StrDefaultRoleNotConfigured" xml:space="preserve">
+    <value>Il ruolo utente predefinito non è configurato.</value>
+  </data>
   <data name="StrEmail" xml:space="preserve">
     <value>Email</value>
   </data>
+  <data name="StrEmailRequired" xml:space="preserve">
+    <value>L'indirizzo e-mail è obbligatorio.</value>
+  </data>
   <data name="StrEnglish" xml:space="preserve">
     <value>Inglese</value>
+  </data>
+  <data name="StrForgotPassword" xml:space="preserve">
+    <value>Password dimenticata?</value>
+  </data>
+  <data name="StrForgotPasswordDescription" xml:space="preserve">
+    <value>Inserisci il tuo indirizzo e-mail per ricevere un codice di verifica.</value>
   </data>
   <data name="StrFullName" xml:space="preserve">
     <value>Nome e cognome</value>
@@ -129,17 +153,59 @@
   <data name="StrGerman" xml:space="preserve">
     <value>Tedesco</value>
   </data>
+  <data name="StrInvalidCredentials" xml:space="preserve">
+    <value>Indirizzo e-mail o password non validi.</value>
+  </data>
+  <data name="StrInvalidVerificationCode" xml:space="preserve">
+    <value>Il codice di verifica non è valido o è scaduto.</value>
+  </data>
   <data name="StrItalian" xml:space="preserve">
     <value>Italiano</value>
   </data>
   <data name="StrLogin" xml:space="preserve">
     <value>Accedi</value>
   </data>
+  <data name="StrNewPassword" xml:space="preserve">
+    <value>Nuova password</value>
+  </data>
   <data name="StrNoAccount" xml:space="preserve">
     <value>Non ha un account?</value>
   </data>
+  <data name="StrOr" xml:space="preserve">
+    <value>oppure</value>
+  </data>
   <data name="StrPassword" xml:space="preserve">
     <value>Password</value>
+  </data>
+  <data name="StrPasswordLength" xml:space="preserve">
+    <value>La password deve contenere da 15 a 256 caratteri.</value>
+  </data>
+  <data name="StrPasswordRecoveryUnavailable" xml:space="preserve">
+    <value>Il servizio di recupero della password è temporaneamente non disponibile.</value>
+  </data>
+  <data name="StrPasswordResetFailed" xml:space="preserve">
+    <value>Impossibile reimpostare la password. Riprova.</value>
+  </data>
+  <data name="StrPasswordResetSuccess" xml:space="preserve">
+    <value>La tua password è stata modificata con successo.</value>
+  </data>
+  <data name="StrPasswordsDoNotMatch" xml:space="preserve">
+    <value>Le password non corrispondono.</value>
+  </data>
+  <data name="StrProcessing" xml:space="preserve">
+    <value>Elaborazione in corso…</value>
+  </data>
+  <data name="StrRegistrationFieldsRequired" xml:space="preserve">
+    <value>Nome e cognome, indirizzo e-mail e password sono obbligatori.</value>
+  </data>
+  <data name="StrResetPassword" xml:space="preserve">
+    <value>Reimposta password</value>
+  </data>
+  <data name="StrSendCode" xml:space="preserve">
+    <value>Invia codice</value>
+  </data>
+  <data name="StrSending" xml:space="preserve">
+    <value>Invio in corso…</value>
   </data>
   <data name="StrSignUp" xml:space="preserve">
     <value>Registrazione</value>
@@ -155,5 +221,14 @@
   </data>
   <data name="StrUnderTitle" xml:space="preserve">
     <value>Il tuo assistente universitario intelligente</value>
+  </data>
+  <data name="StrUserAlreadyExists" xml:space="preserve">
+    <value>L'utente esiste già.</value>
+  </data>
+  <data name="StrVerificationCode" xml:space="preserve">
+    <value>Codice di verifica</value>
+  </data>
+  <data name="StrVerificationCodeSent" xml:space="preserve">
+    <value>Se esiste un account, è stato inviato un codice di verifica al tuo indirizzo e-mail.</value>
   </data>
 </root>

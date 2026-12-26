@@ -12,6 +12,8 @@
 @inject IPasswordHasher<User> PasswordHasher
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Authorization
+@using university.ai.assistant.Services
+@inject PasswordResetService PasswordResetService
 @attribute [AllowAnonymous]
 
 <div class="align-items-center justify-content-center">
@@ -63,6 +65,15 @@
                                 @if (!string.IsNullOrEmpty(errorMessage))
                                 {
                                     <div class="text-danger fw-bold mb-3">@errorMessage</div>
+                                }
+
+                                <!-- Password Reset Success Message -->
+                                @if (!string.IsNullOrWhiteSpace(resetSuccessMessage))
+                                {
+                                    <div class="alert alert-success rounded-3 mb-3">
+                                        <i class="fa-solid fa-circle-check me-2"></i>
+                                        @resetSuccessMessage
+                                    </div>
                                 }
                                
                                 <form method="post" action="/auth/login">
@@ -123,9 +134,25 @@
                                     @localizer["StrNoAccount"]
                                 </p>
                                 
-                                <button class="btn btn-blue rounded-3 text-white fw-bold" @onclick="SignUp">
-                                    @localizer["StrSignUp"]
-                                </button>
+                                <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
+
+                                    <button type="button"
+                                            class="btn btn-blue rounded-3 text-white fw-bold"
+                                            @onclick="SignUp">
+                                        @localizer["StrSignUp"]
+                                    </button>
+
+                                    <span class="text-white opacity-50">
+                                        @localizer["StrOr"]
+                                    </span>
+
+                                    <button type="button"
+                                            class="btn btn-blue rounded-3 text-white fw-bold"
+                                            @onclick="ForgotPassword">
+                                        @localizer["StrForgotPassword"]
+                                    </button>
+
+                                </div>
                             </div>
 
                         </div>
@@ -224,6 +251,194 @@
 
             </div>
         </div>
+    </div>
+}
+
+<!-- Forgot Password Dialog -->
+@if (showForgotPasswordDialog)
+{
+    <div class="modal fade show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="forgotPasswordTitle"
+         style="background-color: rgba(0,0,0,0.8);">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content text-white"
+                 style="background-color: rgba(80, 80, 80, 0.9);
+                border-radius: 1rem;">
+
+                <div class="modal-header border-0">
+
+                    <h5 class="modal-title" id="forgotPasswordTitle">
+                        <i class="fa-solid fa-key me-2"></i>
+                        @localizer["StrForgotPassword"]
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            @onclick="CloseForgotPasswordDialog">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    @if (!string.IsNullOrEmpty(resetErrorMessage))
+                    {
+                        <div class="text-warning text-center fw-bold mb-3">
+                            @resetErrorMessage
+                        </div>
+                    }
+
+                    @if (!verificationCodeSent)
+                    {
+                        <p class="text-white small mb-4">
+                            @localizer["StrForgotPasswordDescription"]
+                        </p>
+
+                        <!-- Email -->
+                        <div class="input-group mb-3"
+                             style="background-color: rgba(65,65,65,1);
+                            border-radius: 1rem;">
+
+                            <span class="input-group-text border-0 bg-transparent text-white">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+
+                            <input type="email"
+                                   class="form-control form-control-lg border-0 bg-transparent text-white"
+                                   @bind="resetEmail"
+                                   @bind:event="oninput"
+                                   autocomplete="email"
+                                   placeholder="@localizer["StrEmail"]" />
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-white small mb-4">
+                            @localizer["StrVerificationCodeSent"]
+                        </p>
+
+                        <!-- Verification Code -->
+                        <div class="input-group mb-3"
+                             style="background-color: rgba(65,65,65,1);
+                            border-radius: 1rem;">
+
+                            <span class="input-group-text border-0 bg-transparent text-white">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </span>
+
+                            <input type="text"
+                                   inputmode="numeric"
+                                   maxlength="6"
+                                   autocomplete="one-time-code"
+                                   class="form-control form-control-lg border-0 bg-transparent text-white"
+                                   @bind="verificationCode"
+                                   @bind:event="oninput"
+                                   placeholder="@localizer["StrVerificationCode"]" />
+
+                        </div>
+
+                        <!-- New Password -->
+                        <div class="input-group mb-3"
+                             style="background-color: rgba(65,65,65,1);
+                            border-radius: 1rem;">
+
+                            <span class="input-group-text border-0 bg-transparent text-white">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+
+                            <input type="password"
+                                   autocomplete="new-password"
+                                   class="form-control form-control-lg border-0 bg-transparent text-white"
+                                   @bind="resetNewPassword"
+                                   @bind:event="oninput"
+                                   placeholder="@localizer["StrNewPassword"]" />
+
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="input-group mb-3"
+                             style="background-color: rgba(65,65,65,1);
+                            border-radius: 1rem;">
+
+                            <span class="input-group-text border-0 bg-transparent text-white">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+
+                            <input type="password"
+                                   autocomplete="new-password"
+                                   class="form-control form-control-lg border-0 bg-transparent text-white"
+                                   @bind="resetConfirmPassword"
+                                   @bind:event="oninput"
+                                   placeholder="@localizer["StrConfirmPassword"]" />
+
+                        </div>
+                    }
+
+                </div>
+
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-outline-light rounded-3"
+                            @onclick="CloseForgotPasswordDialog">
+
+                        @localizer["StrCancel"]
+
+                    </button>
+
+                    @if (!verificationCodeSent)
+                    {
+                        <button type="button"
+                                class="btn btn-success rounded-3"
+                                disabled="@isProcessingReset"
+                                @onclick="SendVerificationCode">
+
+                            @if (isProcessingReset)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                @localizer["StrSending"]
+                            }
+                            else
+                            {
+                                <i class="fa-solid fa-paper-plane me-1"></i>
+                                @localizer["StrSendCode"]
+                            }
+
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn btn-success rounded-3"
+                                disabled="@isProcessingReset"
+                                @onclick="ResetPassword">
+
+                            @if (isProcessingReset)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                @localizer["StrProcessing"]
+                            }
+                            else
+                            {
+                                <i class="fa-solid fa-key me-1"></i>
+                                @localizer["StrResetPassword"]
+                            }
+
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 }
 
@@ -422,6 +637,16 @@
     private string errorMessageModal = "";
     private bool showSignUpDialog = false;
     private bool showSuccessModal = false;
+    private bool isProcessingReset = false;
+    // Forgot password
+    private bool showForgotPasswordDialog = false;
+    private bool verificationCodeSent = false;
+    private string resetEmail = "";
+    private string verificationCode = "";
+    private string resetNewPassword = "";
+    private string resetConfirmPassword = "";
+    private string resetErrorMessage = "";
+    private string resetSuccessMessage = "";
 
     [SupplyParameterFromQuery(Name = "error")]
     public string? LoginError { get; set; }
@@ -433,11 +658,11 @@
     {
         if (LoginError == "1")
         {
-            errorMessage = "Invalid email or password.";
+            errorMessage = localizer["StrInvalidCredentials"];
         }
         else if (Status == "denied")
         {
-            errorMessage = "You do not have permission to access this page.";
+            errorMessage = localizer["StrAccessDenied"];
         }
         else
         {
@@ -468,6 +693,31 @@
         showSignUpDialog = true;
     }
 
+    private void ForgotPassword()
+    {
+        showSignUpDialog = false;
+        showForgotPasswordDialog = true;
+
+        verificationCodeSent = false;
+        resetEmail = "";
+        verificationCode = "";
+        resetNewPassword = "";
+        resetConfirmPassword = "";
+        resetErrorMessage = "";
+    }
+
+    private void CloseForgotPasswordDialog()
+    {
+        showForgotPasswordDialog = false;
+
+        verificationCodeSent = false;
+        resetEmail = "";
+        verificationCode = "";
+        resetNewPassword = "";
+        resetConfirmPassword = "";
+        resetErrorMessage = "";
+    }
+
     private void CloseDialog()
     {
         showSignUpDialog = false;
@@ -482,14 +732,13 @@
         if (string.IsNullOrWhiteSpace(newEmail) ||
             string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(fullName))
         {
-            errorMessageModal = "Full name, email and password are required.";
+            errorMessageModal = localizer["StrRegistrationFieldsRequired"];
             return;
         }
 
         if (newPassword.Length < 15 || newPassword.Length > 256)
         {
-            errorMessageModal =
-                "Password must contain between 15 and 256 characters.";
+            errorMessageModal = localizer["StrPasswordLength"];            
             return;
         }
 
@@ -502,7 +751,7 @@
 
         if (existingUser)
         {
-            errorMessageModal = "User already exists.";
+            errorMessageModal = localizer["StrUserAlreadyExists"];
             return;
         }
 
@@ -510,7 +759,7 @@
 
         if (defaultRole == null)
         {
-            errorMessageModal = "Default user role is not configured.";
+            errorMessageModal = localizer["StrDefaultRoleNotConfigured"];
             return;
         }
 
@@ -544,5 +793,96 @@
         showSuccessModal = false;
 
         StateHasChanged();
+    }
+
+    private async Task SendVerificationCode()
+    {
+        if (isProcessingReset)
+            return;
+
+        resetErrorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(resetEmail))
+        {
+            resetErrorMessage = localizer["StrEmailRequired"];
+            return;
+        }
+
+        isProcessingReset = true;
+
+        try
+        {
+            resetEmail = resetEmail.Trim();
+
+            await PasswordResetService.SendCodeAsync(resetEmail);
+
+            verificationCodeSent = true;
+        }
+        catch (Exception)
+        {
+            resetErrorMessage = localizer["StrPasswordRecoveryUnavailable"];
+        }
+        finally
+        {
+            isProcessingReset = false;
+        }
+    }
+
+    private async Task ResetPassword()
+    {
+        if (isProcessingReset)
+            return;
+
+        resetErrorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(verificationCode) ||
+            string.IsNullOrWhiteSpace(resetNewPassword) ||
+            string.IsNullOrWhiteSpace(resetConfirmPassword))
+        {
+            resetErrorMessage = localizer["StrAllFieldsRequired"];
+            return;
+        }
+
+        if (resetNewPassword.Length < 15 ||
+            resetNewPassword.Length > 256)
+        {
+            resetErrorMessage =
+                "Password must contain between 15 and 256 characters.";
+            return;
+        }
+
+        if (resetNewPassword != resetConfirmPassword)
+        {
+            resetErrorMessage = localizer["StrPasswordsDoNotMatch"];
+            return;
+        }
+
+        isProcessingReset = true;
+
+        try
+        {
+            var success = await PasswordResetService.ResetPasswordAsync(
+                resetEmail,
+                verificationCode.Trim(),
+                resetNewPassword);
+
+            if (!success)
+            {
+                resetErrorMessage = localizer["StrInvalidVerificationCode"];
+                return;
+            }
+
+            CloseForgotPasswordDialog();
+
+            resetSuccessMessage = localizer["StrPasswordResetSuccess"];
+        }
+        catch (Exception)
+        {
+            resetErrorMessage = localizer["StrPasswordResetFailed"];
+        }
+        finally
+        {
+            isProcessingReset = false;
+        }
     }
 }
