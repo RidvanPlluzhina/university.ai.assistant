@@ -53,12 +53,14 @@ jobs:
           path = Path("ReleaseNotes.md")
 
           if not path.is_file():
-              sys.exit("Missing ReleaseNotes.md in the repository root")
+              sys.exit("Missing ReleaseNotes.md in the repository root.")
 
           versions = []
 
-          for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
-
+          # Read and validate all release headings
+          for number, line in enumerate(
+              path.read_text(encoding="utf-8-sig").splitlines(), 1
+          ):
               if not re.match(r"^####(?:\s|$)", line.strip()):
                   continue
 
@@ -69,23 +71,26 @@ jobs:
 
               if not match:
                   sys.exit(
-                      f"Line {number}: expected #### 2026.4.0 - 26.12.2026"
+                      f"Line {number}: expected #### 2026.5.0 - 26.12.2026"
                   )
 
               version = match[1]
 
               if version in versions:
                   sys.exit(
-                      f"Line {number}: duplicate release {version}"
+                      f"Line {number}: duplicate release {version}."
                   )
 
               versions.append(version)
 
           if not versions:
-              sys.exit("Missing release heading in ReleaseNotes.md")
+              sys.exit("Missing release heading in ReleaseNotes.md.")
 
           current = versions[0]
 
+          print(f"Current release version: {current}")
+
+          # Check existing Git tags
           tags = subprocess.check_output(
               ["git", "tag", "--list"],
               text=True
@@ -96,9 +101,33 @@ jobs:
               for tag in tags.splitlines()
           }
 
+          print(f"Existing Git tags: {sorted(existing_versions)}")
+
           if current in existing_versions:
               sys.exit(
                   f"Release {current} already has a Git tag. "
+                  "Choose a new version."
+              )
+
+          # Check release versions already present on main
+          main_notes = subprocess.check_output(
+              ["git", "show", "origin/main:ReleaseNotes.md"],
+              encoding="utf-8-sig"
+          )
+
+          published = re.findall(
+              r"(?m)^[ \t]*####[ \t]+[vV]?(\d{4}\.\d+\.\d+)[ \t]+-",
+              main_notes
+          )
+
+          if not published:
+              sys.exit("Cannot read the release version on main.")
+
+          print(f"Release versions on main: {published}")
+
+          if current in published:
+              sys.exit(
+                  f"Release {current} is already listed on main. "
                   "Choose a new version."
               )
 
