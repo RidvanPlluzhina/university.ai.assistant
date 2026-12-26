@@ -1,3 +1,6 @@
+#### 2026.4.2 - 26.12.2026
+* Test the pipeline (release notes and Git tags)
+
 #### 2026.4.1 - 26.12.2026
 * Automate Git tag creation after merging into main
 * Prevent reuse of previously released versions

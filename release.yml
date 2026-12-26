@@ -96,7 +96,7 @@ jobs:
               "user.email",
               "41898282+github-actions[bot]@users.noreply.github.com"
           )
-
+          
           # Create annotated Git tag
           git(
               "tag",
