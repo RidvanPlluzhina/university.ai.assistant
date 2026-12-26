@@ -1,3 +1,6 @@
+#### 2026.4.4 - 26.12.2026
+* Simplify login labels and remove Cancel button
+
 #### 2026.4.3 - 26.12.2026
 * Fix release workflow location and solution reference
 
