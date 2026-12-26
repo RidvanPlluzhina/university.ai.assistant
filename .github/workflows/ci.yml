@@ -39,6 +39,70 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Validate release notes and Git tags
+        shell: python
+        run: |
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          path = Path("ReleaseNotes.md")
+
+          if not path.is_file():
+              sys.exit("Missing ReleaseNotes.md in the repository root")
+
+          versions = []
+
+          for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+
+              if not re.match(r"^####(?:\s|$)", line.strip()):
+                  continue
+
+              match = re.fullmatch(
+                  r"####\s+[vV]?(\d{4}\.\d+\.\d+)\s+-\s+\d{2}\.\d{2}\.\d{4}",
+                  line.strip()
+              )
+
+              if not match:
+                  sys.exit(
+                      f"Line {number}: expected #### 2026.4.0 - 26.12.2026"
+                  )
+
+              version = match[1]
+
+              if version in versions:
+                  sys.exit(
+                      f"Line {number}: duplicate release {version}"
+                  )
+
+              versions.append(version)
+
+          if not versions:
+              sys.exit("Missing release heading in ReleaseNotes.md")
+
+          current = versions[0]
+
+          tags = subprocess.check_output(
+              ["git", "tag", "--list"],
+              text=True
+          )
+
+          existing_versions = {
+              re.sub(r"^[vV]", "", tag)
+              for tag in tags.splitlines()
+          }
+
+          if current in existing_versions:
+              sys.exit(
+                  f"Release {current} already has a Git tag. "
+                  "Choose a new version."
+              )
+
+          print(f"Release {current} is available.")
 
       - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
