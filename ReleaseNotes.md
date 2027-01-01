@@ -1,3 +1,11 @@
+#### 2027.1.0 - 01.01.2027
+* Create Azure SQL Database and configure firewall rules
+* Create User and Role tables with foreign key constraints
+* Insert default User, Professor and Admin roles
+* Configure a dedicated database account for the application
+* Update database connection using .NET User Secrets
+* Enable registration and login through Azure SQL
+
 #### 2026.4.4 - 26.12.2026
 * Simplify login labels and remove Cancel button
 
